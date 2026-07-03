@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * Controller REST para gerenciamento de pedidos e seus itens.
@@ -24,18 +23,22 @@ import java.util.stream.Collectors;
  * Controller mais complexo do sistema, lidando com operações multi-tabela.
  *
  * ENDPOINTS DISPONÍVEIS:
- * - POST   /api/orders                          -> Criar pedido com itens
- * - GET    /api/orders/customer/{customerId}    -> Listar pedidos de um cliente
- * - GET    /api/orders/customer/{customerId}/status/{status} -> Pedidos por cliente e status
- * - GET    /api/orders/customer/{customerId}/date-range?startDate=...&endDate=... -> Pedidos por período
- * - GET    /api/orders/status/{status}          -> Todos pedidos por status (lento!)
- * - GET    /api/orders/{orderId}/items          -> Itens de um pedido
- * - PATCH  /api/orders/{customerId}/{orderId}/status?status=... -> Atualizar status
- * - DELETE /api/orders/{customerId}/{orderId}   -> Deletar pedido e itens
+ * - POST /api/orders -> Criar pedido com itens
+ * - GET /api/orders/customer/{customerId} -> Listar pedidos de um cliente
+ * - GET /api/orders/customer/{customerId}/status/{status} -> Pedidos por
+ * cliente e status
+ * - GET /api/orders/customer/{customerId}/date-range?startDate=...&endDate=...
+ * -> Pedidos por período
+ * - GET /api/orders/status/{status} -> Todos pedidos por status (lento!)
+ * - GET /api/orders/{orderId}/items -> Itens de um pedido
+ * - PATCH /api/orders/{customerId}/{orderId}/status?status=... -> Atualizar
+ * status
+ * - DELETE /api/orders/{customerId}/{orderId} -> Deletar pedido e itens
  *
  * CASSANDRA - PERFORMANCE:
  * - GET /customer/{customerId}: Rápido (O(1)) - usa partition key
- * - GET /customer/{customerId}/date-range: Rápido - usa partition key + clustering key
+ * - GET /customer/{customerId}/date-range: Rápido - usa partition key +
+ * clustering key
  * - GET /status/{status}: MUITO LENTO (O(n)) - full table scan, evite!
  * - GET /{orderId}/items: Rápido (O(1)) - usa partition key de order_items
  *
@@ -62,7 +65,7 @@ public class OrderController {
     /**
      * Construtor com injeção de dependência do OrderService e ProductService.
      *
-     * @param orderService Service para lógica de negócio de pedidos
+     * @param orderService   Service para lógica de negócio de pedidos
      * @param productService Service para buscar dados de produtos
      */
     public OrderController(OrderService orderService, ProductService productService) {
@@ -98,8 +101,7 @@ public class OrderController {
                     productName,
                     unitPrice,
                     itemRequest.getQuantity(),
-                    itemRequest.getNotes()
-            );
+                    itemRequest.getNotes());
             items.add(item);
         }
 

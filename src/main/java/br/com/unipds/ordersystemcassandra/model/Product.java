@@ -3,8 +3,6 @@ package br.com.unipds.ordersystemcassandra.model;
 import org.springframework.data.cassandra.core.mapping.Column;
 import org.springframework.data.cassandra.core.mapping.PrimaryKey;
 import org.springframework.data.cassandra.core.mapping.Table;
-import org.springframework.data.cassandra.core.mapping.Column;
-
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.Objects;
@@ -22,20 +20,25 @@ import java.util.Objects;
  * - Schema simples: Otimizado para leituras rápidas por chave primária
  *
  * DIFERENÇAS DO JPA/SQL:
- * - Sem @OneToMany: Cassandra não suporta relacionamentos, então não há ligação direta com OrderItem
+ * - Sem @OneToMany: Cassandra não suporta relacionamentos, então não há ligação
+ * direta com OrderItem
  * - Sem @GeneratedValue: UUIDs são gerados na aplicação
- * - Sem unique constraints: Campo 'name' não tem validação de unicidade no banco
- * - Controle de estoque: Cassandra não oferece transações ACID completas para controle de inventário
+ * - Sem unique constraints: Campo 'name' não tem validação de unicidade no
+ * banco
+ * - Controle de estoque: Cassandra não oferece transações ACID completas para
+ * controle de inventário
  *
  * PARTITION KEY:
- * - O ID (UUID) é a partition key que determina a distribuição dos dados no cluster
+ * - O ID (UUID) é a partition key que determina a distribuição dos dados no
+ * cluster
  * - Buscas por ID são extremamente rápidas (O(1))
  * - Buscas por category ou outros campos requerem ALLOW FILTERING (mais lentas)
  *
  * MODELAGEM:
  * - Campo 'active' implementa soft delete (desativação lógica)
  * - Campo 'productName' é denormalizado em OrderItem para evitar joins
- * - Para buscas frequentes por categoria, considere tabela adicional 'products_by_category'
+ * - Para buscas frequentes por categoria, considere tabela adicional
+ * 'products_by_category'
  *
  * @see br.com.unipds.ordersystemcassandra.repository.ProductRepository
  * @see br.com.unipds.ordersystemcassandra.model.OrderItem
@@ -83,7 +86,8 @@ public class Product {
      *
      * IMPORTANTE: Cassandra não oferece transações ACID completas.
      * Atualizações de estoque concorrentes podem causar inconsistências.
-     * Considere usar operações atômicas ou lightweight transactions para controle rigoroso.
+     * Considere usar operações atômicas ou lightweight transactions para controle
+     * rigoroso.
      */
     @Column("stock")
     private Integer stockQuantity;
@@ -104,13 +108,15 @@ public class Product {
      * - true: produto ativo e disponível
      * - false: produto desativado (não deletado fisicamente)
      *
-     * CASSANDRA: Deletar fisicamente é custoso (tombstones). Soft delete é preferível.
+     * CASSANDRA: Deletar fisicamente é custoso (tombstones). Soft delete é
+     * preferível.
      */
     private Boolean active;
 
     /**
      * Construtor padrão necessário para o Spring Data Cassandra.
-     * O framework usa este construtor para instanciar objetos ao mapear dados do Cassandra.
+     * O framework usa este construtor para instanciar objetos ao mapear dados do
+     * Cassandra.
      */
     public Product() {
     }
@@ -129,7 +135,8 @@ public class Product {
      * @param category    Categoria do produto
      * @param active      Status de disponibilidade
      */
-    public Product(UUID id, String name, String description, BigDecimal price, Integer stockQuantity, String category, Boolean active) {
+    public Product(UUID id, String name, String description, BigDecimal price, Integer stockQuantity, String category,
+            Boolean active) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -227,16 +234,18 @@ public class Product {
      */
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
         Product product = (Product) o;
         return Objects.equals(id, product.id) &&
-               Objects.equals(name, product.name) &&
-               Objects.equals(description, product.description) &&
-               Objects.equals(price, product.price) &&
-               Objects.equals(stockQuantity, product.stockQuantity) &&
-               Objects.equals(category, product.category) &&
-               Objects.equals(active, product.active);
+                Objects.equals(name, product.name) &&
+                Objects.equals(description, product.description) &&
+                Objects.equals(price, product.price) &&
+                Objects.equals(stockQuantity, product.stockQuantity) &&
+                Objects.equals(category, product.category) &&
+                Objects.equals(active, product.active);
     }
 
     /**
