@@ -1,0 +1,52 @@
+# Perfil de Configuração para Cluster Cassandra (3 nós)
+#
+# Para usar este perfil:
+# 1. Via IDE: Configure VM Options: -Dspring.profiles.active=cluster
+# 2. Via linha de comando: java -jar app.jar --spring.profiles.active=cluster
+# 3. Via application.yml: spring.profiles.active: cluster
+
+spring:
+  application:
+    name: ordersystem-cassandra
+
+  cassandra:
+    keyspace-name: ordersystem
+
+    # Contact points: apenas node1 (porta 9042)
+    # O driver descobrirá os outros nós automaticamente
+    contact-points:
+      - 127.0.0.1
+
+    # Porta padrão
+    port: 9042
+
+    local-datacenter: datacenter1
+
+    # Schema action: criar tabelas se não existirem
+    schema-action: create_if_not_exists
+
+    request:
+      timeout: 15s
+      # LOCAL_QUORUM: maioria dos nós no datacenter local (2 de 3 nós)
+      # Garante consistência forte em leitura/escrita
+      consistency: LOCAL_QUORUM
+
+    connection:
+      connect-timeout: 10s
+      init-query-timeout: 15s
+
+  data:
+    cassandra:
+      repositories:
+        enabled: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.datastax.oss.driver: INFO
+    br.com.unipds: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

@@ -1,0 +1,437 @@
+### Order System Cassandra - API Tests
+### Base URL
+@baseUrl = http://localhost:8080/api
+
+### Variáveis (atualize com os IDs reais após a criação)
+@customerId = {{createCustomer.response.body.id}}
+@productId1 = {{createProduct1.response.body.id}}
+@productId2 = {{createProduct2.response.body.id}}
+@orderId = {{createOrder.response.body.orderId}}
+
+################################################################################
+### CUSTOMER ENDPOINTS
+################################################################################
+
+### Criar Cliente 1
+# @name createCustomer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "João Silva",
+  "email": "joao.silva@email.com",
+  "phone": "(11) 98765-4321",
+  "address": "Rua das Flores, 123",
+  "city": "São Paulo",
+  "state": "SP",
+  "zipCode": "01234-567"
+}
+
+### Criar Cliente 2
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Maria Santos",
+  "email": "maria.santos@email.com",
+  "phone": "(21) 91234-5678",
+  "address": "Av. Atlântica, 456",
+  "city": "Rio de Janeiro",
+  "state": "RJ",
+  "zipCode": "22021-001"
+}
+
+### Criar Cliente 3
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Pedro Oliveira",
+  "email": "pedro.oliveira@email.com",
+  "phone": "(11) 99999-8888",
+  "address": "Rua Augusta, 789",
+  "city": "São Paulo",
+  "state": "SP",
+  "zipCode": "01305-100"
+}
+
+### Listar Todos os Clientes
+GET {{baseUrl}}/customers
+
+### Buscar Cliente por ID (substitua com ID real)
+GET {{baseUrl}}/customers/{{customerId}}
+
+### Buscar Cliente por Email (DESABILITADO - requer índice secundário)
+# GET {{baseUrl}}/customers/email/joao.silva@email.com
+
+### Buscar Clientes por Cidade (DESABILITADO - requer índice secundário)
+# GET {{baseUrl}}/customers/city/São Paulo
+
+### Buscar Clientes por Estado (DESABILITADO - requer índice secundário)
+# GET {{baseUrl}}/customers/state/SP
+
+### Atualizar Cliente (substitua com ID real)
+PUT {{baseUrl}}/customers/{{customerId}}
+Content-Type: application/json
+
+{
+  "name": "João Silva Santos",
+  "email": "joao.silva@email.com",
+  "phone": "(11) 98765-4321",
+  "address": "Rua das Flores, 123 - Apto 45",
+  "city": "São Paulo",
+  "state": "SP",
+  "zipCode": "01234-567"
+}
+
+### Deletar Cliente (substitua com ID real)
+# DELETE {{baseUrl}}/customers/{{customerId}}
+
+################################################################################
+### PRODUCT ENDPOINTS
+################################################################################
+
+### Criar Produto 1 - Notebook
+# @name createProduct1
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Notebook Dell Inspiron 15",
+  "description": "Notebook com processador Intel Core i7, 16GB RAM, SSD 512GB",
+  "price": 4500.00,
+  "stockQuantity": 25,
+  "category": "Eletrônicos"
+}
+
+### Criar Produto 2 - Mouse
+# @name createProduct2
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Mouse Logitech MX Master 3",
+  "description": "Mouse wireless ergonômico de alta precisão",
+  "price": 450.00,
+  "stockQuantity": 100,
+  "category": "Acessórios"
+}
+
+### Criar Produto 3 - Teclado
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Teclado Mecânico Keychron K2",
+  "description": "Teclado mecânico wireless com switches Brown",
+  "price": 650.00,
+  "stockQuantity": 50,
+  "category": "Acessórios"
+}
+
+### Criar Produto 4 - Monitor
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Monitor LG UltraWide 29",
+  "description": "Monitor UltraWide 29 polegadas Full HD IPS",
+  "price": 1200.00,
+  "stockQuantity": 30,
+  "category": "Eletrônicos"
+}
+
+### Criar Produto 5 - Webcam
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Webcam Logitech C920",
+  "description": "Webcam Full HD 1080p com microfone embutido",
+  "price": 380.00,
+  "stockQuantity": 75,
+  "category": "Acessórios"
+}
+
+### Listar Todos os Produtos
+GET {{baseUrl}}/products
+
+### Listar Apenas Produtos Ativos
+GET {{baseUrl}}/products/active
+
+### Buscar Produto por ID (substitua com ID real)
+GET {{baseUrl}}/products/{{productId1}}
+
+### Buscar Produtos por Categoria - Eletrônicos
+GET {{baseUrl}}/products/category/Eletrônicos
+
+### Buscar Produtos por Categoria - Acessórios
+GET {{baseUrl}}/products/category/Acessórios
+
+### Atualizar Produto (substitua com ID real)
+PUT {{baseUrl}}/products/{{productId1}}
+Content-Type: application/json
+
+{
+  "name": "Notebook Dell Inspiron 15 - Nova Geração",
+  "description": "Notebook com processador Intel Core i7 12ª geração, 16GB RAM, SSD 512GB",
+  "price": 4800.00,
+  "stockQuantity": 20,
+  "category": "Eletrônicos",
+  "active": true
+}
+
+### Desativar Produto (substitua com ID real)
+# PATCH {{baseUrl}}/products/{{productId2}}/deactivate
+
+### Deletar Produto (substitua com ID real)
+# DELETE {{baseUrl}}/products/{{productId1}}
+
+################################################################################
+### ORDER ENDPOINTS
+################################################################################
+
+### Criar Pedido 1 - Pedido Completo
+# @name createOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{customerId}}",
+  "shippingAddress": "Rua das Flores, 123 - São Paulo, SP - 01234-567",
+  "paymentMethod": "CREDIT_CARD",
+  "notes": "Entregar no período da tarde",
+  "items": [
+    {
+      "productId": "{{productId1}}",
+      "quantity": 1,
+      "notes": "Produto principal"
+    },
+    {
+      "productId": "{{productId2}}",
+      "quantity": 2,
+      "notes": "Um para uso e um reserva"
+    }
+  ]
+}
+
+### Criar Pedido 2 - Simplificado (você precisará atualizar customerId e productIds manualmente)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "REPLACE_WITH_CUSTOMER_ID",
+  "shippingAddress": "Av. Atlântica, 456 - Rio de Janeiro, RJ - 22021-001",
+  "paymentMethod": "PIX",
+  "notes": "Cliente preferencial - envio prioritário",
+  "items": [
+    {
+      "productId": "REPLACE_WITH_PRODUCT_ID",
+      "quantity": 2,
+      "notes": "Setup dual monitor"
+    },
+    {
+      "productId": "REPLACE_WITH_PRODUCT_ID",
+      "quantity": 2,
+      "notes": ""
+    },
+    {
+      "productId": "REPLACE_WITH_PRODUCT_ID",
+      "quantity": 2,
+      "notes": ""
+    }
+  ]
+}
+
+### Criar Pedido 3 - Item Único (atualize os IDs)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "REPLACE_WITH_CUSTOMER_ID",
+  "shippingAddress": "Rua Augusta, 789 - São Paulo, SP - 01305-100",
+  "paymentMethod": "BOLETO",
+  "notes": "",
+  "items": [
+    {
+      "productId": "REPLACE_WITH_PRODUCT_ID",
+      "quantity": 5,
+      "notes": "Para empresa - requisição de compras #12345"
+    }
+  ]
+}
+
+### Buscar Pedidos por ID do Cliente (substitua com ID real do cliente)
+GET {{baseUrl}}/orders/customer/{{customerId}}
+
+### Buscar Pedidos por Cliente e Status (substitua com ID real do cliente)
+GET {{baseUrl}}/orders/customer/{{customerId}}/status/PENDING
+
+### Buscar Pedidos por Status - PENDING
+GET {{baseUrl}}/orders/status/PENDING
+
+### Buscar Pedidos por Status - PROCESSING
+GET {{baseUrl}}/orders/status/PROCESSING
+
+### Buscar Pedidos por Status - DELIVERED
+GET {{baseUrl}}/orders/status/DELIVERED
+
+### Buscar Pedidos por Cliente e Intervalo de Datas (substitua com ID real do cliente)
+GET {{baseUrl}}/orders/customer/{{customerId}}/date-range?startDate=2025-01-01T00:00:00&endDate=2025-12-31T23:59:59
+
+### Buscar Itens do Pedido (substitua com ID real do pedido)
+GET {{baseUrl}}/orders/{{orderId}}/items
+
+### Atualizar Status do Pedido para PROCESSING (substitua com IDs reais de cliente e pedido)
+PATCH {{baseUrl}}/orders/{{customerId}}/{{orderId}}/status?status=PROCESSING
+
+### Atualizar Status do Pedido para SHIPPED (substitua com IDs reais de cliente e pedido)
+PATCH {{baseUrl}}/orders/{{customerId}}/{{orderId}}/status?status=SHIPPED
+
+### Atualizar Status do Pedido para DELIVERED (substitua com IDs reais de cliente e pedido)
+PATCH {{baseUrl}}/orders/{{customerId}}/{{orderId}}/status?status=DELIVERED
+
+### Atualizar Status do Pedido para CANCELLED (substitua com IDs reais de cliente e pedido)
+# PATCH {{baseUrl}}/orders/{{customerId}}/{{orderId}}/status?status=CANCELLED
+
+### Deletar Pedido (substitua com IDs reais de cliente e pedido)
+# DELETE {{baseUrl}}/orders/{{customerId}}/{{orderId}}
+
+################################################################################
+### FLUXO DE TESTES COMPLETO
+################################################################################
+# IMPORTANTE: Execute os testes na ordem (Passo 1, depois Passo 2, depois Passo 3, etc.)
+# para que as variáveis {{testCustomer.response.body.id}} sejam substituídas corretamente
+
+### Passo 1: Criar um Cliente
+# @name testCustomer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "name": "Teste Completo",
+  "email": "teste.completo@email.com",
+  "phone": "(11) 91111-2222",
+  "address": "Rua de Teste, 999",
+  "city": "São Paulo",
+  "state": "SP",
+  "zipCode": "99999-999"
+}
+
+### Passo 2: Criar Produtos
+# @name testProduct1
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Produto Teste A",
+  "description": "Descrição do produto teste A",
+  "price": 100.00,
+  "stockQuantity": 50,
+  "category": "Teste"
+}
+
+###
+# @name testProduct2
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Produto Teste B",
+  "description": "Descrição do produto teste B",
+  "price": 200.00,
+  "stockQuantity": 30,
+  "category": "Teste"
+}
+
+### Passo 3: Criar Pedido com Dados de Teste
+# @name testOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{testCustomer.response.body.id}}",
+  "shippingAddress": "Rua de Teste, 999 - São Paulo, SP",
+  "paymentMethod": "CREDIT_CARD",
+  "notes": "Pedido de teste automatizado",
+  "items": [
+    {
+      "productId": "{{testProduct1.response.body.id}}",
+      "quantity": 2,
+      "notes": "Item teste 1"
+    },
+    {
+      "productId": "{{testProduct2.response.body.id}}",
+      "quantity": 1,
+      "notes": "Item teste 2"
+    }
+  ]
+}
+
+### Passo 4: Buscar Itens do Pedido
+GET {{baseUrl}}/orders/{{testOrder.response.body.orderId}}/items
+
+### Passo 5: Atualizar Status do Pedido
+PATCH {{baseUrl}}/orders/{{testCustomer.response.body.id}}/{{testOrder.response.body.orderId}}/status?status=PROCESSING
+
+### Passo 6: Verificar Pedido
+GET {{baseUrl}}/orders/customer/{{testCustomer.response.body.id}}
+
+################################################################################
+### TESTES DE ERRO
+################################################################################
+
+### Teste: Buscar Cliente Inexistente
+GET {{baseUrl}}/customers/00000000-0000-0000-0000-000000000000
+
+### Teste: Buscar Produto Inexistente
+GET {{baseUrl}}/products/00000000-0000-0000-0000-000000000000
+
+### Teste: Criar Pedido com Cliente Inválido (vai falhar - produto não existe)
+# POST {{baseUrl}}/orders
+# Content-Type: application/json
+#
+# {
+#   "customerId": "00000000-0000-0000-0000-000000000000",
+#   "shippingAddress": "Endereço de Teste",
+#   "paymentMethod": "CREDIT_CARD",
+#   "notes": "Este pedido vai falhar porque o produto não existe",
+#   "items": [
+#     {
+#       "productId": "00000000-0000-0000-0000-000000000000",
+#       "quantity": 1,
+#       "notes": ""
+#     }
+#   ]
+# }
+
+################################################################################
+### NOTAS
+################################################################################
+
+# Este arquivo .http contém testes para todos os endpoints do Sistema de Pedidos com Cassandra
+#
+# Como usar:
+# 1. Certifique-se de que sua aplicação está rodando em http://localhost:8080
+# 2. Comece criando clientes e produtos
+# 3. Copie os IDs gerados das respostas e use-os nas requisições subsequentes
+# 4. Ou use o recurso de variáveis ({{nomeVariavel}}) para captura automática de IDs
+#
+# Uso de Variáveis:
+# - Use @name para capturar respostas
+# - Referencie dados da resposta com {{nomeRequisicao.response.body.nomeCampo}}
+# - Atualize as variáveis @customerId, @productId1, @productId2, @orderId conforme necessário
+#
+# Valores de Status de Pedido:
+# - PENDING (Pendente)
+# - PROCESSING (Processando)
+# - SHIPPED (Enviado)
+# - DELIVERED (Entregue)
+# - CANCELLED (Cancelado)
+#
+# Métodos de Pagamento (exemplos):
+# - CREDIT_CARD (Cartão de Crédito)
+# - DEBIT_CARD (Cartão de Débito)
+# - PIX
+# - BOLETO
+# - PAYPAL

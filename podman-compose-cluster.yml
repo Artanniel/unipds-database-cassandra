@@ -1,0 +1,125 @@
+# Podman Compose para Cluster Cassandra com 3 Nós
+#
+# IMPORTANTE: Cluster Cassandra requer muitos recursos!
+# - Mínimo: 6GB RAM (2GB por nó)
+# - Recomendado: 8-12GB RAM
+# - Configure no Podman Desktop: Settings → Resources → Memory
+#
+# COMANDOS:
+# Iniciar cluster: podman-compose -f podman-compose-cluster.yml up -d
+# Ver status: podman-compose -f podman-compose-cluster.yml ps
+# Ver logs: podman-compose -f podman-compose-cluster.yml logs -f
+# Parar cluster: podman-compose -f podman-compose-cluster.yml down
+# Parar e remover dados: podman-compose -f podman-compose-cluster.yml down -v
+
+services:
+  # ==================== NÓ 1 - SEED NODE ====================
+  cassandra-node1:
+    image: cassandra:5.0
+    container_name: cassandra-node1
+    hostname: cassandra-node1
+    ports:
+      - "9042:9042"   # CQL - exposto para aplicação
+      - "7000:7000"   # Inter-node communication
+      - "7199:7199"   # JMX monitoring
+    environment:
+      - CASSANDRA_CLUSTER_NAME=OrderSystemCluster
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_SEEDS=cassandra-node1
+      - CASSANDRA_NUM_TOKENS=128
+      - CASSANDRA_BROADCAST_ADDRESS=cassandra-node1
+      - CASSANDRA_BROADCAST_RPC_ADDRESS=127.0.0.1
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=256M
+    volumes:
+      - cassandra_node1_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - cassandra-network
+
+  # ==================== NÓ 2 ====================
+  cassandra-node2:
+    image: cassandra:5.0
+    container_name: cassandra-node2
+    hostname: cassandra-node2
+    ports:
+      - "9043:9042"   # CQL na porta diferente (9043 externa, 9042 interna)
+      - "7001:7000"   # Inter-node communication
+      - "7200:7199"   # JMX monitoring
+    environment:
+      - CASSANDRA_CLUSTER_NAME=OrderSystemCluster
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_SEEDS=cassandra-node1
+      - CASSANDRA_NUM_TOKENS=128
+      - CASSANDRA_BROADCAST_ADDRESS=cassandra-node2
+      - CASSANDRA_BROADCAST_RPC_ADDRESS=127.0.0.1
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=256M
+    volumes:
+      - cassandra_node2_data:/var/lib/cassandra
+    depends_on:
+      cassandra-node1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - cassandra-network
+
+  # ==================== NÓ 3 ====================
+  cassandra-node3:
+    image: cassandra:5.0
+    container_name: cassandra-node3
+    hostname: cassandra-node3
+    ports:
+      - "9044:9042"   # CQL na porta diferente (9044 externa, 9042 interna)
+      - "7002:7000"   # Inter-node communication
+      - "7201:7199"   # JMX monitoring
+    environment:
+      - CASSANDRA_CLUSTER_NAME=OrderSystemCluster
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_SEEDS=cassandra-node1
+      - CASSANDRA_NUM_TOKENS=128
+      - CASSANDRA_BROADCAST_ADDRESS=cassandra-node3
+      - CASSANDRA_BROADCAST_RPC_ADDRESS=127.0.0.1
+      - MAX_HEAP_SIZE=1G
+      - HEAP_NEWSIZE=256M
+    volumes:
+      - cassandra_node3_data:/var/lib/cassandra
+    depends_on:
+      cassandra-node2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - cassandra-network
+
+volumes:
+  cassandra_node1_data:
+    driver: local
+  cassandra_node2_data:
+    driver: local
+  cassandra_node3_data:
+    driver: local
+
+networks:
+  cassandra-network:
+    driver: bridge

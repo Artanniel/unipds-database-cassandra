@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  cassandra:
+    image: cassandra:5.0
+    container_name: cassandra-ordersystem
+    ports:
+      - "9042:9042"  # CQL native transport port
+      - "7000:7000"  # Inter-node cluster communication
+      - "7199:7199"  # JMX monitoring
+    environment:
+      - CASSANDRA_CLUSTER_NAME=OrderSystemCluster
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+      - CASSANDRA_NUM_TOKENS=128
+      - MAX_HEAP_SIZE=512M
+      - HEAP_NEWSIZE=128M
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+      - ./init-scripts:/docker-entrypoint-initdb.d:z
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - cassandra-network
+
+volumes:
+  cassandra_data:
+    driver: local
+
+networks:
+  cassandra-network:
+    driver: bridge

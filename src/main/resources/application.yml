@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: ordersystem-cassandra
+
+  cassandra:
+    keyspace-name: ordersystem
+    contact-points: localhost
+    port: 9042
+    local-datacenter: datacenter1
+    schema-action: create_if_not_exists
+    request:
+      timeout: 10s
+      consistency: LOCAL_ONE
+    connection:
+      connect-timeout: 5s
+      init-query-timeout: 10s
+
+  data:
+    cassandra:
+      repositories:
+        enabled: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.datastax.oss.driver: WARN
+    br.com.unipds: DEBUG
