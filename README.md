@@ -6,6 +6,8 @@
 
 ## 📋 Sobre o Projeto
 
+> 💡 **Nota de Créditos:** Este repositório é baseado no projeto base original do professor **Rambo**. O desenvolvedor **Artanniel Fortes** realizou adaptações e evoluções arquiteturais no sistema, incluindo a migração e mapeamento avançado para o **Apache Cassandra**, orquestração de infraestrutura via Podman Compose e o desenvolvimento integral do Dashboard administrativo em Glassmorphism.
+
 O **OrderSystem Cassandra** é uma aplicação Spring Boot que modela um sistema de pedidos estruturado em torno da robustez do Apache Cassandra. O grande diferencial desta versão é a **Modelagem Orientada a Queries (Query-first Data Modeling)**, permitindo acesso hiper-rápido aos dados com particionamento inteligente e chaves compostas.
 
 Para facilitar os testes e o entendimento da persistência, a aplicação conta com:
